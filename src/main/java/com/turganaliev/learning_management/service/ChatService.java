@@ -10,4 +10,5 @@ public interface ChatService {
     ChatResponseDto chat(String message, Long sessionId, Long sectionId);
     List<ChatSessionResponseDto> getUserSessions();
     List<ChatMessageResponseDto> getSessionMessages(Long sessionId);
+    List<ChatMessageResponseDto> getSectionMessages(Long sectionId);
 }

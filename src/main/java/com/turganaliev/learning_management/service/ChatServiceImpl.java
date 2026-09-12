@@ -33,9 +33,7 @@ public class ChatServiceImpl implements ChatService {
     @Override
     @Transactional
     public ChatResponseDto chat(String message, Long sessionId, Long sectionId) {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UserNotFoundException("User not found!"));
+        User user = getCurrentUser();
 
         ChatSession chatSession;
         String systemContext = null;
@@ -104,9 +102,7 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     public List<ChatSessionResponseDto> getUserSessions() {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UserNotFoundException("User not found!"));
+        User user = getCurrentUser();
 
         List<ChatSession> sessions = chatSessionRepository.findByUserAndSectionIsNullOrderByCreatedAtDesc(user);
 
@@ -117,14 +113,12 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     public List<ChatMessageResponseDto> getSessionMessages(Long sessionId) {
-        String username = SecurityContextHolder.getContext().getAuthentication().getName();
-        User currentUser = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UserNotFoundException("User not found!"));
+        User user = getCurrentUser();
 
         ChatSession chatSession = chatSessionRepository.findById(sessionId)
                 .orElseThrow(() -> new ChatSessionNotFoundException("Chat session not found!"));
 
-        if (!chatSession.getUser().getId().equals(currentUser.getId())) {
+        if (!chatSession.getUser().getId().equals(user.getId())) {
             throw new UnauthorizedAccessException("You do not have access to this chat session");
         }
 
@@ -133,5 +127,25 @@ public class ChatServiceImpl implements ChatService {
         return messages.stream()
                 .map(msg -> new ChatMessageResponseDto(msg.getContent(), msg.getSender(), msg.getTimestamp()))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<ChatMessageResponseDto> getSectionMessages(Long sectionId) {
+        User user = getCurrentUser();
+
+        Section section = sectionRepository.findById(sectionId)
+                .orElseThrow(() -> new SectionNotFoundException("Section not found!"));
+
+        return chatSessionRepository.findByUserAndSection(user, section)
+                .map(s -> chatMessageRepository.findByChatSessionOrderByTimestampAsc(s).stream()
+                        .map(m -> new ChatMessageResponseDto(m.getContent(), m.getSender(), m.getTimestamp()))
+                        .collect(Collectors.toList()))
+                .orElse(List.of());
+    }
+
+    private User getCurrentUser() {
+        String username = SecurityContextHolder.getContext().getAuthentication().getName();
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new UserNotFoundException("User not found!"));
     }
 }

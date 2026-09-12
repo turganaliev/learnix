@@ -35,4 +35,9 @@ public class ChatController {
         List<ChatMessageResponseDto> userMessages = chatService.getSessionMessages(sessionId);
         return ResponseEntity.ok(userMessages);
     }
+
+    @GetMapping("/sections/{sectionId}/messages")
+    public ResponseEntity<?> sectionMessages(@PathVariable Long sectionId) {
+        return ResponseEntity.ok(chatService.getSectionMessages(sectionId));
+    }
 }
