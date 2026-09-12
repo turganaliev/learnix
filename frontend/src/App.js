@@ -4,6 +4,8 @@ import Register from './Register';
 import Login from './Login';
 import Chat from './Chat';
 import ProtectedRoute from './ProtectedRoute';
+import Courses from './Courses';
+import CoursePage from './CoursePage';
 
 function App() {
   return (
@@ -11,6 +13,8 @@ function App() {
       <Routes>
         <Route path="/register" element={<Register />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/courses" element={<ProtectedRoute><Courses /></ProtectedRoute>} />
+        <Route path="/courses/:courseId" element={<ProtectedRoute><CoursePage /></ProtectedRoute>} />
         <Route
           path="/chat"
           element={
