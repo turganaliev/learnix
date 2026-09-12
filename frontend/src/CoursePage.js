@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import api from './api';
+import SectionAssistant from './SectionAssistant';
+import remarkGfm from 'remark-gfm';
 
 function CoursePage() {
   const { courseId } = useParams();
@@ -41,14 +43,15 @@ function CoursePage() {
 
       <main className="section-content">
         {activeSection ? (
-          <>
-            <h1>{activeSection.title}</h1>
-            <ReactMarkdown>{activeSection.content}</ReactMarkdown>
-          </>
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{activeSection.content}</ReactMarkdown>
         ) : (
           <p>This course has no sections yet.</p>
         )}
       </main>
+
+      <aside className="assistant-panel">
+        {activeSection && <SectionAssistant sectionId={activeSection.id} />}
+      </aside>
     </div>
   );
 }

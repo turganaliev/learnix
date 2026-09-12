@@ -6,6 +6,7 @@ import Chat from './Chat';
 import ProtectedRoute from './ProtectedRoute';
 import Courses from './Courses';
 import CoursePage from './CoursePage';
+import './App.css';
 
 function App() {
   return (
