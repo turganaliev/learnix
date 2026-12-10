@@ -11,7 +11,7 @@ function Register() {
     email: '',
     password: ''
   });
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState([]);
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -24,11 +24,7 @@ function Register() {
       navigate('/login', { state: { message: 'Account created. Please sign in.'} });
     } catch (error) {
       console.error('Error:', error);
-      if (error.response && error.response.data) {
-        setErrors(error.response.data);
-      } else {
-        alert('Registration failed!');
-      }
+      setErrors(toMessages(error));
     }
   };
 
@@ -50,12 +46,29 @@ function Register() {
             Already have an account? <Link to="/login">Sign in</Link>
           </p>
 
-          {Object.entries(errors).map(([field, message]) => (
-            <p key={field} className="field-error">{message}</p>
+          {errors.map((message, index) => (
+            <p key={index} className="field-error">{message}</p>
           ))}
         </div>
       </div>
     );
+}
+
+/**
+ * The API answers a validation failure with a field/message object and most
+ * other failures with a plain string. Both arrive here, so normalise to a list
+ * of lines before rendering — iterating a string yields one letter per entry.
+ */
+function toMessages(error) {
+  const data = error?.response?.data;
+
+  if (data && typeof data === 'object') {
+    return Object.values(data);
+  }
+  if (typeof data === 'string' && data.trim()) {
+    return [data];
+  }
+  return ['Registration failed. Please try again.'];
 }
 
 export default Register;

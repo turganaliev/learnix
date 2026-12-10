@@ -1,22 +1,40 @@
 import React, { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
-import api from './api';
 import remarkGfm from 'remark-gfm';
+import api from './api';
 
+/**
+ * The assistant beside a lesson.
+ *
+ * Only the section id is ever sent. The server finds the conversation that
+ * belongs to this student and this section, or opens one on the first
+ * question, so there is no session id to keep track of here.
+ */
 function SectionAssistant({ sectionId }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [clearing, setClearing] = useState(false);
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
+    let cancelled = false;
+
+    setMessages([]);
     api.get(`/chat/sections/${sectionId}/messages`)
-      .then(res => setMessages(res.data.map((msg, i) => ({
-        id: i,
-        sender: msg.sender === 'USER' ? 'user' : 'ai',
-        text: msg.content
-      }))))
+      .then(res => {
+        if (cancelled) return;
+        setMessages(res.data.map((msg, index) => ({
+          id: index,
+          sender: msg.sender === 'USER' ? 'user' : 'ai',
+          text: msg.content
+        })));
+      })
       .catch(err => console.error('Error loading section chat:', err));
+
+    // Switching sections quickly must not let an older response overwrite the
+    // newer section's history.
+    return () => { cancelled = true; };
   }, [sectionId]);
 
   useEffect(() => {
@@ -24,7 +42,7 @@ function SectionAssistant({ sectionId }) {
   }, [messages]);
 
   const handleSend = async () => {
-    if (!input.trim()) return;
+    if (!input.trim() || loading) return;
 
     const question = input;
     setMessages(prev => [...prev, { id: Date.now(), sender: 'user', text: question }]);
@@ -35,16 +53,39 @@ function SectionAssistant({ sectionId }) {
       const res = await api.post('/chat/request', { message: question, sectionId });
       setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: res.data.response }]);
     } catch (err) {
-      console.error('Error:', err);
-      setMessages(prev => [...prev, { id: Date.now() + 1, sender: 'ai', text: 'Something went wrong. Please try again.' }]);
+      console.error('Section assistant failed:', err);
+      setMessages(prev => [...prev, {
+        id: Date.now() + 1,
+        sender: 'ai',
+        text: 'Something went wrong. Please try again.'
+      }]);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleClear = async () => {
+    setClearing(true);
+    try {
+      await api.delete(`/chat/sections/${sectionId}/messages`);
+      setMessages([]);
+    } catch (err) {
+      console.error('Could not clear the conversation:', err);
+    } finally {
+      setClearing(false);
+    }
+  };
+
   return (
     <>
-      <div className="assistant-header">Assistant</div>
+      <div className="assistant-header">
+        <span>Assistant</span>
+        {messages.length > 0 && (
+          <button className="btn-quiet btn-small" onClick={handleClear} disabled={clearing}>
+            {clearing ? 'Clearing…' : 'New chat'}
+          </button>
+        )}
+      </div>
 
       <div className="assistant-messages">
         {messages.length === 0 && !loading && (
@@ -71,7 +112,7 @@ function SectionAssistant({ sectionId }) {
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') handleSend(); }}
         />
-        <button onClick={handleSend}>Send</button>
+        <button onClick={handleSend} disabled={loading}>Send</button>
       </div>
     </>
   );

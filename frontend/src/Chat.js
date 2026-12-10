@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import api from './api';
 import ChatSidebar from './ChatSidebar';
 import ReactMarkdown from 'react-markdown';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 
 function Chat() {
   const navigate = useNavigate();
@@ -65,6 +65,8 @@ function Chat() {
 
   const handleLogout = () => {
     localStorage.removeItem('token');
+    localStorage.removeItem('role');
+    localStorage.removeItem('username');
     navigate('/login');
   };
 
@@ -72,6 +74,7 @@ function Chat() {
       <div className="chat-layout">
         <aside className="sidebar">
           <h1 className="brand">Learnix</h1>
+          <Link to="/courses" className="topbar-link">&larr; Courses</Link>
           <button className="btn-new" onClick={handleNewChat}>New conversation</button>
           <ChatSidebar onSelectSession={handleSelectSession} refreshTrigger={refreshTrigger} activeSessionId={sessionId} />
           <button className="btn-logout" onClick={handleLogout}>Sign out</button>

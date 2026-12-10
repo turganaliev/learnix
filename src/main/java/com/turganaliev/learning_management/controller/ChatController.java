@@ -16,28 +16,36 @@ import java.util.List;
 @RequestMapping("api/chat")
 @RequiredArgsConstructor
 public class ChatController {
+
     private final ChatService chatService;
 
     @PostMapping("/request")
-    public ResponseEntity<?> request(@Valid @RequestBody ChatRequestDto message) {
-        ChatResponseDto response = chatService.chat(message.getMessage(), message.getChatSessionId(), message.getSectionId());
+    public ResponseEntity<ChatResponseDto> request(@Valid @RequestBody ChatRequestDto message) {
+        ChatResponseDto response = chatService.chat(
+                message.getMessage(), message.getChatSessionId(),
+                message.getSectionId(), message.getContextType());
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/sessions")
-    public ResponseEntity<?> sessions() {
-        List<ChatSessionResponseDto> userSessions = chatService.getUserSessions();
-        return ResponseEntity.ok(userSessions);
+    public ResponseEntity<List<ChatSessionResponseDto>> sessions() {
+        return ResponseEntity.ok(chatService.getUserSessions());
     }
 
     @GetMapping("/sessions/{sessionId}")
-    public ResponseEntity<?> messages(@PathVariable Long sessionId) {
-        List<ChatMessageResponseDto> userMessages = chatService.getSessionMessages(sessionId);
-        return ResponseEntity.ok(userMessages);
+    public ResponseEntity<List<ChatMessageResponseDto>> messages(@PathVariable Long sessionId) {
+        return ResponseEntity.ok(chatService.getSessionMessages(sessionId));
     }
 
     @GetMapping("/sections/{sectionId}/messages")
-    public ResponseEntity<?> sectionMessages(@PathVariable Long sectionId) {
+    public ResponseEntity<List<ChatMessageResponseDto>> sectionMessages(@PathVariable Long sectionId) {
         return ResponseEntity.ok(chatService.getSectionMessages(sectionId));
+    }
+
+    /** Clears this section's conversation; the next question opens a new one. */
+    @DeleteMapping("/sections/{sectionId}/messages")
+    public ResponseEntity<Void> clearSectionChat(@PathVariable Long sectionId) {
+        chatService.clearSectionChat(sectionId);
+        return ResponseEntity.noContent().build();
     }
 }

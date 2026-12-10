@@ -3,6 +3,7 @@ package com.turganaliev.learning_management;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.turganaliev.learning_management.dto.ChatRequestDto;
 import com.turganaliev.learning_management.dto.ChatResponseDto;
+import com.turganaliev.learning_management.repository.UserRepository;
 import com.turganaliev.learning_management.service.ChatService;
 import com.turganaliev.learning_management.service.CourseService;
 import com.turganaliev.learning_management.service.JwtService;
@@ -34,6 +35,11 @@ class ChatControllerTest {
     @MockitoBean
     private JwtService jwtService;
 
+    // The JWT filter resolves the caller's role from the database, so the
+    // web slice needs a repository even though these tests never sign in.
+    @MockitoBean
+    private UserRepository userRepository;
+
     @MockitoBean
     private UserService userService;
 
@@ -46,7 +52,7 @@ class ChatControllerTest {
         ChatRequestDto dto = new ChatRequestDto();
         dto.setMessage("explain photosynthesis");
 
-        when(chatService.chat(any(), any(), any())).thenReturn(new ChatResponseDto("AI explanation here", 1L));
+        when(chatService.chat(any(), any(), any(), any())).thenReturn(new ChatResponseDto("AI explanation here", 1L));
 
         mockMvc.perform(post("/api/chat/request")
                         .contentType(MediaType.APPLICATION_JSON)
