@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import api from './api';
+import useBackendWakeup from './useBackendWakeup';
 import { Link, useNavigate } from 'react-router-dom';
 
 function Register() {
@@ -12,6 +13,7 @@ function Register() {
     password: ''
   });
   const [errors, setErrors] = useState([]);
+  const waking = useBackendWakeup();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -33,6 +35,12 @@ function Register() {
         <div className="auth-card">
           <h1>Create your account</h1>
           <p className="auth-sub">Start asking questions about what you're studying.</p>
+
+          {waking && (
+            <p className="notice notice-warn">
+              Waking the server up — this takes about a minute on the free tier.
+            </p>
+          )}
 
           <form onSubmit={handleSubmit}>
             <input name="firstName" placeholder="First name" onChange={handleChange} />
@@ -67,6 +75,9 @@ function toMessages(error) {
   }
   if (typeof data === 'string' && data.trim()) {
     return [data];
+  }
+  if (error?.code === 'ECONNABORTED' || !error?.response) {
+    return ['The server did not respond. It may still be starting up — try again in a moment.'];
   }
   return ['Registration failed. Please try again.'];
 }

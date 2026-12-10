@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from './api';
+import useBackendWakeup from './useBackendWakeup';
 
 /** Seeded on first start by DataSeeder; see that class for why this is public. */
 const DEMO_PASSWORD = 'learnix123';
@@ -12,6 +13,7 @@ function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const message = location.state?.message;
+  const waking = useBackendWakeup();
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -31,7 +33,7 @@ function Login() {
       navigate('/courses');
     } catch (err) {
       console.error('Error:', err);
-      setError('Invalid username or password');
+      setError(describeSignInError(err));
     } finally {
       setBusy(false);
     }
@@ -51,6 +53,12 @@ function Login() {
         <p className="auth-sub">Sign in to continue where you left off.</p>
 
         {message && <p className="notice notice-warn">{message}</p>}
+
+        {waking && (
+          <p className="notice notice-warn">
+            Waking the server up — this takes about a minute on the free tier.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit}>
           <input name="username" placeholder="Username" onChange={handleChange} />
@@ -81,6 +89,18 @@ function Login() {
       </div>
     </div>
   );
+}
+
+/**
+ * A timed-out request means the server never answered, which is not the same
+ * as the wrong password — saying so saves the visitor retyping a name that was
+ * right all along.
+ */
+function describeSignInError(err) {
+  if (err?.code === 'ECONNABORTED' || !err?.response) {
+    return 'The server did not respond. It may still be starting up — try again in a moment.';
+  }
+  return 'Invalid username or password';
 }
 
 export default Login;
