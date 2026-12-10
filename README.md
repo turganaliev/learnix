@@ -6,7 +6,13 @@ Built this as a capstone project to go deeper than a typical CRUD app — the go
 
 **Live demo:** [https://learnix-n16i.onrender.com](https://learnix-n16i.onrender.com) 
 
-> Register an account to try it — conversations are private to each user.
+> No sign-up needed: the sign-in page has **As a student** and **As a teacher**
+> buttons. The teacher account can write and edit course material; the student
+> account reads it and asks the assistant about it. Register instead if you want
+> a private account — conversations belong to one user and are never shared.
+>
+> The API sleeps on the free tier, so the first page load takes about a minute
+> while it starts up. The page says so while you wait.
 
 ![Learnix chat interface](docs/screenshot.png)
 
