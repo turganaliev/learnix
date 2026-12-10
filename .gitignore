@@ -51,3 +51,6 @@ Thumbs.db
 
 application-dev.properties
 !application*.properties.example
+# Application logs
+logs/
+*.log

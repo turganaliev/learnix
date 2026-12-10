@@ -4,6 +4,7 @@ import com.turganaliev.learning_management.dto.UserRegistrationDto;
 import com.turganaliev.learning_management.dto.UserResponseDto;
 import com.turganaliev.learning_management.exception.UserNameAlreadyExistsException;
 import com.turganaliev.learning_management.model.Role;
+import com.turganaliev.learning_management.repository.UserRepository;
 import com.turganaliev.learning_management.service.ChatService;
 import com.turganaliev.learning_management.service.CourseService;
 import com.turganaliev.learning_management.service.JwtService;
@@ -35,6 +36,11 @@ public class AuthControllerTest {
 
     @MockitoBean
     private JwtService jwtService;
+
+    // The JWT filter resolves the caller's role from the database, so the
+    // web slice needs a repository even though these tests never sign in.
+    @MockitoBean
+    private UserRepository userRepository;
 
     @MockitoBean
     private CourseService courseService;

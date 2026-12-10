@@ -5,7 +5,7 @@ function ProtectedRoute({ children }) {
   const token = localStorage.getItem('token');
 
   if (!token) {
-    return <Navigate to="/login" replace state={{ message: 'You must be logged in to access the chat.' }} />;
+    return <Navigate to="/login" replace state={{ message: 'You must be signed in to view this page.' }} />;
   }
 
   return children;
